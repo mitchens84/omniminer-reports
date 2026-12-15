@@ -287,12 +287,12 @@ def main() -> int:
     if new_stuck:
         body = "\n".join(f"• {n} ({err_counts[n]} consecutive failed runs)" for n in new_stuck)
         telegram_alert(
-            "🚨 <b>OmniMiner bridge STUCK</b> — report(s) generated but NOT publishing:\n"
+            "❌ <b>OmniMiner bridge STUCK</b> — report(s) generated but NOT publishing:\n"
             + body
             + "\n\nFix: <code>cd ~/Local/APPS/omniminer-reports &amp;&amp; bash rebuild_and_push.sh</code>"
               " — or inspect rebuild.log.")
     if recovered:
-        telegram_alert("✅ <b>OmniMiner bridge recovered</b>: "
+        telegram_alert("✓ recovered · <b>OmniMiner bridge</b>: "
                        + ", ".join(recovered) + " now publishing.")
     for n in stuck:
         print(f"[bridge] STUCK: {n} ({err_counts[n]} consecutive failed runs)", file=sys.stderr)

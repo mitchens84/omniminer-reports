@@ -221,7 +221,7 @@ def main() -> int:
 
     # Recovered: previously alerted, now clean → post a one-time all-clear.
     if args.telegram and state.get("alerted"):
-        telegram_alert(f"✅ <b>OmniMiner publish recovered</b>: live now current ({summary}).")
+        telegram_alert(f"✓ recovered · <b>OmniMiner publish</b>: live now current ({summary}).")
     _save_state({})
     print(f"[health] OK — {summary}")
     return 0
