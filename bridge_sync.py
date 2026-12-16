@@ -92,17 +92,34 @@ def telegram_alert(text: str) -> bool:
         return False
 
 
-_PRIVATE_BLOCK = re.compile(r"<!--\s*PRIVATE\s*-->.*?<!--\s*/PRIVATE\s*-->", re.S)
-_PRIVATE_OPEN = re.compile(r"<!--\s*PRIVATE\s*-->")
+# Same rule as build_site.strip_private (kept separate: the bridge must not import
+# build_site's third-party dependencies; tests assert both legs agree).
+_PRIVATE_BLOCK = re.compile(r"<!--\s*PRIVATE\b[^>]*-->.*?<!--\s*/\s*PRIVATE\b[^>]*-->", re.S | re.I)
+_PRIVATE_OPEN = re.compile(r"<!--\s*/?\s*PRIVATE\b", re.I)
+_PRIVATE_DECLARED = re.compile(r"^private_sections:\s*([1-9])", re.M)
+_GOAL_HEADING = re.compile(r"^#{1,6}\s*for your goals\b", re.M | re.I)
+
+
+def _strip_private(raw: str) -> str | None:
+    out, n = _PRIVATE_BLOCK.subn("", raw)
+    if _PRIVATE_OPEN.search(out) or _GOAL_HEADING.search(out):
+        return None
+    if _PRIVATE_DECLARED.search(raw) and n == 0:
+        return None
+    return out
+
+# Front-matter keys that may carry the sender's words or audience: never public.
+_PRIVATE_FM_KEYS = re.compile(r"^(purpose|sent_by|audience|question|private_sections):.*\n", re.M | re.I)
 
 
 def _private_unclosed(raw: str) -> bool:
-    """True when a PRIVATE opener has no closer: withhold the whole report."""
-    return bool(_PRIVATE_OPEN.search(_PRIVATE_BLOCK.sub("", raw)))
+    """True when the report must be withheld whole (see build_site.strip_private)."""
+    return _strip_private(raw) is None
 
 
 def _strip_transcript(raw: str) -> str:
-    raw = _PRIVATE_BLOCK.sub("", raw)
+    raw = _strip_private(raw) or ""
+    raw = _PRIVATE_FM_KEYS.sub("", raw)
     lines = raw.splitlines()
     cut = len(lines)
     for i, ln in enumerate(lines):

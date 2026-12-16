@@ -47,16 +47,24 @@ DEFAULT_SOURCE = (
 TRANSCRIPT_MARKERS = ("## Full Transcript", "## Transcript", "## Raw Transcript",
                       "## Full Source", "## Extracted PDF Text")
 PRIVACY_MARKER = "EXCLUDE_FROM_PUBLIC"
-# Schema 4: a report's goal-links block sits between these markers and never
-# publishes. An opener without its closer withholds the whole report (fail closed).
-PRIVATE_BLOCK = re.compile(r"<!--\s*PRIVATE\s*-->.*?<!--\s*/PRIVATE\s*-->", re.S)
-PRIVATE_OPEN = re.compile(r"<!--\s*PRIVATE\s*-->")
+# Schema 4: a report's goal-links block sits between PRIVATE markers and never
+# publishes. Fail closed: withhold the whole report when an opener is left unclosed,
+# when front matter declares private sections but no block was found, or when the
+# goal heading survives outside a block (a worker that forgot or misspelt markers).
+PRIVATE_BLOCK = re.compile(r"<!--\s*PRIVATE\b[^>]*-->.*?<!--\s*/\s*PRIVATE\b[^>]*-->", re.S | re.I)
+PRIVATE_OPEN = re.compile(r"<!--\s*/?\s*PRIVATE\b", re.I)
+PRIVATE_DECLARED = re.compile(r"^private_sections:\s*([1-9])", re.M)
+GOAL_HEADING = re.compile(r"^#{1,6}\s*for your goals\b", re.M | re.I)
 
 
 def strip_private(raw: str) -> str | None:
-    """Remove every closed PRIVATE block; None when an opener is left unclosed."""
-    out = PRIVATE_BLOCK.sub("", raw)
-    return None if PRIVATE_OPEN.search(out) else out
+    """Remove every closed PRIVATE block; None when the report must be withheld."""
+    out, n = PRIVATE_BLOCK.subn("", raw)
+    if PRIVATE_OPEN.search(out) or GOAL_HEADING.search(out):
+        return None
+    if PRIVATE_DECLARED.search(raw) and n == 0:
+        return None
+    return out
 
 # Quality gate: a distillation that contains a raw unexecuted tool-call, or is
 # effectively empty, is a failed generation and must not be published.
@@ -268,7 +276,7 @@ def parse_report(path: Path) -> dict | None:
         return {"_skip": "EXCLUDE_FROM_PUBLIC"}
     raw = strip_private(raw)
     if raw is None:
-        return {"_skip": "unclosed PRIVATE block"}
+        return {"_skip": "private section withheld"}
     if QUALITY_UNPROC.search(raw[:400]):
         return {"_skip": "unprocessable transcript"}
 
