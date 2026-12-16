@@ -47,6 +47,16 @@ DEFAULT_SOURCE = (
 TRANSCRIPT_MARKERS = ("## Full Transcript", "## Transcript", "## Raw Transcript",
                       "## Full Source", "## Extracted PDF Text")
 PRIVACY_MARKER = "EXCLUDE_FROM_PUBLIC"
+# Schema 4: a report's goal-links block sits between these markers and never
+# publishes. An opener without its closer withholds the whole report (fail closed).
+PRIVATE_BLOCK = re.compile(r"<!--\s*PRIVATE\s*-->.*?<!--\s*/PRIVATE\s*-->", re.S)
+PRIVATE_OPEN = re.compile(r"<!--\s*PRIVATE\s*-->")
+
+
+def strip_private(raw: str) -> str | None:
+    """Remove every closed PRIVATE block; None when an opener is left unclosed."""
+    out = PRIVATE_BLOCK.sub("", raw)
+    return None if PRIVATE_OPEN.search(out) else out
 
 # Quality gate: a distillation that contains a raw unexecuted tool-call, or is
 # effectively empty, is a failed generation and must not be published.
@@ -256,6 +266,9 @@ def parse_report(path: Path) -> dict | None:
     raw = path.read_text(encoding="utf-8", errors="replace")
     if PRIVACY_MARKER in raw:
         return {"_skip": "EXCLUDE_FROM_PUBLIC"}
+    raw = strip_private(raw)
+    if raw is None:
+        return {"_skip": "unclosed PRIVATE block"}
     if QUALITY_UNPROC.search(raw[:400]):
         return {"_skip": "unprocessable transcript"}
 

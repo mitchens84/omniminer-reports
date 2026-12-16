@@ -44,6 +44,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -91,7 +92,17 @@ def telegram_alert(text: str) -> bool:
         return False
 
 
+_PRIVATE_BLOCK = re.compile(r"<!--\s*PRIVATE\s*-->.*?<!--\s*/PRIVATE\s*-->", re.S)
+_PRIVATE_OPEN = re.compile(r"<!--\s*PRIVATE\s*-->")
+
+
+def _private_unclosed(raw: str) -> bool:
+    """True when a PRIVATE opener has no closer: withhold the whole report."""
+    return bool(_PRIVATE_OPEN.search(_PRIVATE_BLOCK.sub("", raw)))
+
+
 def _strip_transcript(raw: str) -> str:
+    raw = _PRIVATE_BLOCK.sub("", raw)
     lines = raw.splitlines()
     cut = len(lines)
     for i, ln in enumerate(lines):
@@ -257,7 +268,7 @@ def main() -> int:
             print(f"[bridge] copy error {f.name}: {e}", file=sys.stderr)
             continue
 
-        excluded = "EXCLUDE_FROM_PUBLIC" in raw
+        excluded = "EXCLUDE_FROM_PUBLIC" in raw or _private_unclosed(raw)
         if excluded:
             if target.exists():
                 target.unlink()

@@ -37,4 +37,28 @@ class PublicSourceBoundary(unittest.TestCase):
                 self.assertNotIn('RAW_SOURCE_CANARY', str(parsed))
 
 
+    def test_private_goal_block_never_publishes_and_unclosed_block_withholds_report(self):
+        body = ('The trial lowered the marker but did not change outcomes over five years. ' * 8)
+        closed = ('---\nreport_schema: 4\n---\n# A useful report\n\n' + body +
+                  '\n\n<!-- PRIVATE -->\n## For your goals\nPRIVATE_CANARY\n<!-- /PRIVATE -->\n\n## Refs\n\nok\n')
+        unclosed = closed.replace('<!-- /PRIVATE -->', '')
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary)/'261216-REPORT-OMNIMINER.md'
+            path.write_text(closed)
+            parsed = build_site.parse_report(path)
+            self.assertNotIn('_skip', parsed)
+            self.assertNotIn('PRIVATE_CANARY', str(parsed))
+            self.assertIn('five years', str(parsed))
+            self.assertNotIn('PRIVATE_CANARY', bridge_sync._strip_transcript(closed))
+            self.assertFalse(bridge_sync._private_unclosed(closed))
+            path.write_text(unclosed)
+            self.assertEqual(build_site.parse_report(path).get('_skip'), 'unclosed PRIVATE block')
+            self.assertTrue(bridge_sync._private_unclosed(unclosed))
+            # negative control: a report with no private block is untouched
+            plain = closed.replace('<!-- PRIVATE -->', '').replace('<!-- /PRIVATE -->', '')
+            self.assertFalse(bridge_sync._private_unclosed(plain))
+            path.write_text(plain)
+            self.assertIn('PRIVATE_CANARY', str(build_site.parse_report(path)))
+
+
 if __name__ == '__main__': unittest.main()
