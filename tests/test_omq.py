@@ -245,11 +245,16 @@ class OmqTestCase(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("260620-DEEP-SLEEP.md", run.stdout)
 
+        # The personal-knowledge-manager skill was retired (rebuild of 21 Oct);
+        # the omq routing contract now lives in research-analyst's PKM routing
+        # reference, row 1b: omq is the entry point, checked before web research.
         skill_path = Path(os.environ.get(
             "OMQ_PKM_SKILL",
-            "/Users/mitchens/Local/00-ENABLEMENT/SKILLS/personal-knowledge-manager/SKILL.md"))
+            "/Users/mitchens/Local/00-ENABLEMENT/SKILLS/research-analyst/"
+            "references/pkm-routing.md"))
         skill = skill_path.read_text(encoding="utf-8").lower()
-        self.assertIn("run `omq` before any web search", skill)
+        self.assertIn("omq \"<query>\"", skill)
+        self.assertIn("check before external web research", skill)
 
 
 if __name__ == "__main__":
