@@ -80,7 +80,7 @@ For non-AI content: per topic cluster → appropriate LBS area `00-RESOURCES/` o
 - Plan: `99-PLANS/260422-0A-SYS-SYNC_TRACKING_NOTEBOOKLM_ROUTING-PLAN.md`
 - Standard: `00-MASTER/03-STANDARDS/STD-TOOL_NOTEBOOKLM.md §4.2` (tier model)
 - Maintenance: `00-MASTER/02-AUTOMATION/MAINTENANCE_CHECKLIST.md` B5
-- Quarantine protocol: `00-MASTER/03-STANDARDS/STD-FILE_HYGIENE.md §1`
+- Quarantine protocol: `00-MASTER/03-STANDARDS/99-ARCHIVE/STD-FILE_HYGIENE.md §1`
 - Registry: `00-MASTER/00-INDEXES/INDEX_SYNC.md`
 
 ---
