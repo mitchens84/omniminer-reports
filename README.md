@@ -72,7 +72,7 @@ Productivity & Learning, General) — **not** the internal LBS codes. Each repor
 LBS code is still emitted in `manifest.json` for downstream use (e.g. the website).
 
 **This repo is public.** Publishing is a deliberate act: rebuild, review, then
-`git push`. See `00-MASTER/00-KERNEL/PROC-OMNIMINER_TRIGGER.md` §9.
+`git push`. See `99-ARCHIVE/261119-00-MASTER/00-KERNEL/PROC-OMNIMINER_TRIGGER.md` §9.
 
 ## Publish (automated, 260610)
 

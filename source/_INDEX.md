@@ -97,7 +97,7 @@ For non-AI content: per topic cluster → appropriate LBS area `00-RESOURCES/` o
 - All pre-260513 reports (V6 era, different workflow)
 - Post-260520 reports (post-fix)
 
-Full diagnostic detail: `_MEMORY/system_omniminer_v7_1.md` and `00-MASTER/00-KERNEL/PROC-OMNIMINER_TRIGGER.md` v2.0+.
+Full diagnostic detail: `_MEMORY/system_omniminer_v7_1.md` and `99-ARCHIVE/261119-00-MASTER/00-KERNEL/PROC-OMNIMINER_TRIGGER.md` v2.0+.
 
 ---
 
